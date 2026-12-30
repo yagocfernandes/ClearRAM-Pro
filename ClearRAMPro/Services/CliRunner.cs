@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ClearRAMPro.Core;
@@ -184,6 +185,7 @@ public static class CliRunner
             timestamp = result.StartedAtUtc,
             durationMs = (long)result.Duration.TotalMilliseconds,
             freedMB = ByteFormatter.ToMegabytes(Math.Max(0, result.FreedBytes)),
+            standbyFreedMB = ByteFormatter.ToMegabytes(Math.Max(0, (long)result.Before.StandbyBytes - (long)result.After.StandbyBytes)),
             workingSetReleasedMB = ByteFormatter.ToMegabytes(result.WorkingSetReleasedBytes),
             processes = new
             {
@@ -343,6 +345,15 @@ internal sealed class CliOutput
         {
             if (Win32Native.AttachConsole(Win32Native.ATTACH_PARENT_PROCESS))
                 Console.Out.WriteLine();
+        }
+
+        try
+        {
+            Console.OutputEncoding = Encoding.UTF8;
+        }
+        catch
+        {
+            // ignora se o handle de saída não suportar troca de codepage
         }
     }
 }

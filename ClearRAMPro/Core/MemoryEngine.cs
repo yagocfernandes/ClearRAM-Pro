@@ -239,9 +239,14 @@ public sealed class MemoryEngine
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report("Gravando lista modificada…");
-                result.Operations.Add(hasProfile
+                var modResult = hasProfile
                     ? RunMemoryListCommand(OperationIds.ModifiedList, Win32Native.MemoryListCommand.MemoryFlushModifiedList)
-                    : OperationResult.Fail(OperationIds.ModifiedList, "Requer privilégios de administrador"));
+                    : OperationResult.Fail(OperationIds.ModifiedList, "Requer privilégios de administrador");
+                result.Operations.Add(modResult);
+
+                // Dá um breve intervalo para o Modified Page Writer mover páginas para Standby antes do purge.
+                if (modResult.Success && options.PurgeStandby)
+                    Thread.Sleep(120);
             }
 
             // 4 ── Standby List
@@ -275,6 +280,10 @@ public sealed class MemoryEngine
 
             foreach (var failed in result.Operations.Where(o => !o.Success && o.Id != OperationIds.WorkingSets))
             {
+                // Sem elevação, o aviso geral acima já explica por que as operações de sistema foram puladas.
+                if (!result.IsElevated && failed.Detail.Contains("administrador", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
                 string message = $"{OperationIds.DisplayName(failed.Id)}: {failed.Detail}";
                 if (!result.Warnings.Contains(message))
                     result.Warnings.Add(message);

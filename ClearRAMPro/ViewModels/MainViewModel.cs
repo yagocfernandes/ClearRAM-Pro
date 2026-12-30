@@ -186,6 +186,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _lastFreedText = "—";
     public string LastFreedText { get => _lastFreedText; private set => SetProperty(ref _lastFreedText, value); }
 
+    private string _lastFreedLabel = "liberados";
+    public string LastFreedLabel { get => _lastFreedLabel; private set => SetProperty(ref _lastFreedLabel, value); }
+
     private string _lastResultDetails = string.Empty;
     public string LastResultDetails { get => _lastResultDetails; private set => SetProperty(ref _lastResultDetails, value); }
 
@@ -487,16 +490,30 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _lastCleanLocal = DateTime.Now;
 
         HasLastResult = true;
-        LastFreedText = ByteFormatter.Format(freed);
+        if (freed > 0)
+        {
+            LastFreedText = ByteFormatter.Format(freed);
+            LastFreedLabel = "liberados";
+            CleanStatusText = $"Pronto! {LastFreedText} liberados.";
+        }
+        else if (result.WorkingSetReleasedBytes > 0)
+        {
+            LastFreedText = ByteFormatter.Format(result.WorkingSetReleasedBytes);
+            LastFreedLabel = "compactados";
+            CleanStatusText = $"Pronto! {LastFreedText} compactados de processos.";
+        }
+        else
+        {
+            LastFreedText = "0 B";
+            LastFreedLabel = "liberados";
+            CleanStatusText = "Pronto! A memória já estava otimizada.";
+        }
+
         LastResultDetails = $"{result.ProcessesTrimmed} processos compactados · {result.ProcessesProtected} protegidos · " +
                             $"working sets −{ByteFormatter.Format(result.WorkingSetReleasedBytes)}";
         LastResultMeta = $"Modo {CleanModeInfo.DisplayName(result.Mode)}{(automatic ? " · automática" : string.Empty)} · " +
                          $"{result.Duration.TotalMilliseconds:0} ms · {result.Before.LoadPercent:0}% → {result.After.LoadPercent:0}%";
         LastWarningsText = result.Warnings.Count > 0 ? string.Join(Environment.NewLine, result.Warnings) : null;
-
-        CleanStatusText = freed > 0
-            ? $"Pronto! {LastFreedText} liberados."
-            : "Pronto! A memória já estava otimizada.";
 
         UpdateLastCleanTimeText();
     }

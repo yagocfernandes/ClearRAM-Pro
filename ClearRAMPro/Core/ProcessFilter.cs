@@ -38,6 +38,7 @@ public sealed class ProcessFilter
         "vmmem", "vmmemWSL", "vmwp", // máquinas virtuais / WSL2 / Hyper-V
     };
 
+    private static readonly int CurrentPid = Environment.ProcessId;
     private readonly HashSet<string> _whitelist;
     private readonly HashSet<int> _foregroundPids = new();
     private readonly HashSet<int> _visibleWindowPids = new();
@@ -89,7 +90,7 @@ public sealed class ProcessFilter
 
     public ProtectionDecision Evaluate(int pid, string processName)
     {
-        if (pid <= 4 || IsCritical(processName))
+        if (pid <= 4 || pid == CurrentPid || IsCritical(processName))
             return new ProtectionDecision(true, ProtectionReason.Critical);
 
         if (_whitelist.Contains(processName))

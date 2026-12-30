@@ -289,7 +289,7 @@
                                         <TextBlock Text="Última otimização" Style="{StaticResource Muted}" />
                                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                                             <TextBlock Text="{Binding LastFreedText}" FontFamily="{StaticResource DisplayFont}" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource EmeraldBrush}" />
-                                            <TextBlock Text="liberados" Margin="8,0,0,6" VerticalAlignment="Bottom" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            <TextBlock Text="{Binding LastFreedLabel}" Margin="8,0,0,6" VerticalAlignment="Bottom" Foreground="{StaticResource TextSecondaryBrush}" />
                                         </StackPanel>
                                         <TextBlock Text="{Binding LastResultDetails}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                                         <TextBlock Text="{Binding LastResultMeta}" Style="{StaticResource Muted}" Margin="0,3,0,0" TextWrapping="Wrap" />
