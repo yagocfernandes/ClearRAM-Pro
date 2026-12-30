@@ -1,0 +1,60 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish Single-File (win-x64)
+        run: |
+          dotnet publish ClearRAMPro/ClearRAMPro.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:PublishReadyToRun=true `
+            -o dist
+
+      - name: Smoke Test CLI
+        run: |
+          $version = (& .\dist\ClearRAM.exe --version | Out-String).Trim()
+          Write-Host "Version: $version"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+          $status = (& .\dist\ClearRAM.exe --status --json | Out-String).Trim()
+          Write-Host "Status: $status"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClearRAM-win-x64
+          path: dist/ClearRAM.exe
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/ClearRAM.exe
+          generate_release_notes: true
