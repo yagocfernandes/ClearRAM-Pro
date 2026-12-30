@@ -6,12 +6,11 @@
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
         <!--
-          asInvoker: o app abre sem UAC (essencial para automação/CLI).
-          Recursos que exigem admin (Standby List, cache de arquivos, lista modificada)
-          são liberados via botão "Executar como admin" ou Agendador de Tarefas com
-          "Executar com privilégios mais altos".
+          requireAdministrator: solicita elevação UAC automaticamente ao abrir o app,
+          garantindo acesso completo à Standby List, cache de arquivos, lista modificada
+          e compactação de todos os processos.
         -->
-        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+        <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
       </requestedPrivileges>
     </security>
   </trustInfo>

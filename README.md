@@ -37,7 +37,7 @@ Nenhum processo é finalizado. Antes de compactar qualquer working set, o filtro
 ```text
 /ClearRAMPro
 ├── ClearRAMPro.csproj              # .NET 8, WPF + NotifyIcon, Single-File win-x64
-├── app.manifest                    # PerMonitorV2 DPI + asInvoker (sem UAC forçado)
+├── app.manifest                    # Manifest com requireAdministrator (UAC automático)
 ├── App.xaml / App.xaml.cs          # Roteador GUI vs CLI + instância única
 ├── /Assets/app.ico                 # Ícone multi-resolução (16..256 px)
 ├── /Core

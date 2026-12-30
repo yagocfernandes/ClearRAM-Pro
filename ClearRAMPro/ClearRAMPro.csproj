@@ -21,9 +21,9 @@
     <Company>ClearRAM</Company>
     <Description>Otimizador inteligente de memória RAM em tempo real para Windows 10/11.</Description>
     <Copyright>© 2026 ClearRAM</Copyright>
-    <Version>1.0.1</Version>
-    <AssemblyVersion>1.0.1.0</AssemblyVersion>
-    <FileVersion>1.0.1.0</FileVersion>
+    <Version>1.0.2</Version>
+    <AssemblyVersion>1.0.2.0</AssemblyVersion>
+    <FileVersion>1.0.2.0</FileVersion>
 
     <!-- Publicação: executável único, autocontido, win-x64. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
